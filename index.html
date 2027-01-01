@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FOCUS">
+<link rel="manifest" href="manifest.json">
+<title>FOCUS</title>
+<style>
+:root{--bg:#101114;--panel:#202027;--panel2:#292932;--muted:#92929d;--text:#f7f7fa;--accent:#a78bfa;--line:#34343d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:560px;margin:auto;padding:22px 18px 100px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.logo{font-size:29px;font-weight:850;letter-spacing:-1.5px}.logo span{color:var(--accent)}.eyebrow{font-size:11px;color:var(--muted);letter-spacing:1.5px;margin-top:3px}
+h1{font-size:27px;margin:12px 0 5px;letter-spacing:-.7px}h2{font-size:17px;margin:23px 0 12px}.muted{color:var(--muted)}.date-label{font-size:11px;letter-spacing:1.3px;color:var(--muted);text-transform:uppercase}
+.panel{background:var(--panel);border:1px solid #292932;border-radius:17px;padding:15px;margin:13px 0}.progress-head{display:flex;justify-content:space-between;font-size:14px;font-weight:650}.track{height:8px;background:#41414a;border-radius:20px;overflow:hidden;margin:12px 0 5px}.fill{height:100%;background:var(--accent);border-radius:20px;transition:width .2s}
+.row{display:flex;align-items:center;gap:12px}.task{background:var(--panel);border:1px solid #292932;border-radius:14px;padding:14px;margin:9px 0}.task .name{flex:1;font-weight:600}.task.done .name{text-decoration:line-through;color:#85858f}.check{width:24px;height:24px;border:2px solid #777782;border-radius:50%;background:none;color:#17131f;flex:none}.check.on{background:var(--accent);border-color:var(--accent)}.tag{font-size:11px;color:#d9ceff;background:#352d48;padding:4px 8px;border-radius:20px;display:inline-block;margin-top:6px}
+button,input,select{font:inherit}button{cursor:pointer}.primary{background:var(--accent);color:#17131f;border:0;border-radius:12px;padding:13px 16px;font-weight:750;width:100%;margin-top:10px}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 12px}.iconbtn{background:none;border:0;color:var(--muted);font-size:18px;padding:4px}
+input,select{width:100%;background:#17171d;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;margin:6px 0 12px;outline:none}label{font-size:12px;color:var(--muted);display:block}.filters{display:flex;gap:7px;overflow:auto;padding-bottom:5px}.chip{white-space:nowrap;background:var(--panel2);border:1px solid var(--line);border-radius:30px;color:#ddd;padding:8px 12px;font-size:12px}.chip.active{background:var(--accent);color:#17131f;border-color:var(--accent)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#17171deF;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:60px;padding:12px 10px calc(12px + env(safe-area-inset-bottom));z-index:5}nav button{background:none;border:0;color:var(--muted);font-size:12px}nav button.active{color:var(--accent)}nav b{display:block;font-size:20px;margin-bottom:3px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel);border:1px solid #292932;border-radius:15px;padding:15px}.stat strong{font-size:27px;display:block;margin:8px 0 3px}.stat small{color:var(--muted)}.barrow{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:13px}.barrow span:first-child{width:85px}.bar{height:7px;background:#3a3a43;border-radius:20px;flex:1;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.empty{text-align:center;color:var(--muted);padding:25px 8px}.hidden{display:none!important}.calendar-head{display:flex;align-items:center;justify-content:space-between}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}.day{border:0;border-radius:10px;background:var(--panel2);color:var(--text);padding:10px 0;font-size:12px}.day.selected{background:var(--accent);color:#17131f}.day.today{outline:1px solid var(--accent)}.day.has:after{content:"";display:block;width:4px;height:4px;background:#a78bfa;border-radius:50%;margin:4px auto 0}.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.hint{font-size:12px;line-height:1.5;color:var(--muted)}
+</style></head>
+<body><main>
+<header class="top"><div><div class="logo">FOCUS<span>.</span></div><div class="eyebrow">YOUR DAY. YOUR RULES.</div></div><button class="secondary" id="todayBtn">Hoy</button></header>
+<section id="objectives">
+<div class="date-label" id="dateText"></div><h1>Objetivos del día</h1>
+<div class="panel"><div class="progress-head"><span>Progreso diario</span><span id="progressText">0 / 0</span></div><div class="track"><div class="fill" id="progressFill" style="width:0%"></div></div><div class="muted" id="progressSub" style="font-size:12px">Empieza añadiendo tus objetivos.</div></div>
+<div class="filters" id="filters"></div><div id="taskList"></div>
+<h2>Añadir objetivo</h2><div class="panel">
+<label for="taskName">¿Qué quieres conseguir?</label><input id="taskName" maxlength="90" placeholder="Ej. Estudiar matemáticas">
+<label for="taskCategory">Categoría</label><select id="taskCategory"></select>
+<label for="taskDate">Día</label><input type="date" id="taskDate">
+<div class="switchrow"><label for="reminderTime">Recordatorio (opcional)</label><input id="reminderTime" type="time" style="width:135px;margin:0"></div>
+<button class="primary" id="addTask">＋ Añadir objetivo</button></div>
+</section>
+<section id="overview" class="hidden">
+<div class="date-label">TU PRODUCTIVIDAD</div><h1>Resumen</h1><p class="muted" style="font-size:13px">Tus avances, rachas y categorías.</p>
+<div class="stats">
+<div class="stat"><small>✓ Objetivos completados</small><strong id="statDone">0</strong><small>En total</small></div>
+<div class="stat"><small>🔥 Racha actual</small><strong id="statStreak">0 días</strong><small>Días al 100%</small></div>
+<div class="stat"><small>◎ Tasa de finalización</small><strong id="statRate">0%</strong><small>Objetivos completados</small></div>
+<div class="stat"><small>▦ Días productivos</small><strong id="statDays">0</strong><small>Días al 100%</small></div>
+</div>
+<h2>Actividad mensual</h2><div class="panel"><div id="activity"></div></div>
+<h2>Estadísticas por categoría</h2><div class="panel" id="categoryStats"></div>
+<h2>Calendario</h2><div class="panel"><div class="calendar-head"><button class="secondary" id="prevMonth">‹</button><b id="monthTitle"></b><button class="secondary" id="nextMonth">›</button></div><div class="calendar-grid" id="calendar"></div><p class="hint" id="calendarHint">Selecciona un día para ver sus objetivos.</p></div>
+<h2>Personalización</h2><div class="panel"><label for="accent">Color de acento</label><select id="accent"><option value="#a78bfa">Morado</option><option value="#75cba6">Verde</option><option value="#78a9e8">Azul</option><option value="#e7b76b">Dorado</option><option value="#f18ca8">Rosa</option></select>
+<h2 style="margin-top:16px">Categorías</h2><label for="newCategory">Crear categoría</label><div class="row"><input id="newCategory" placeholder="Nombre" style="margin-bottom:0"><button class="secondary" id="addCategory">Añadir</button></div><div id="categoryList" style="margin-top:12px"></div></div>
+<h2>Recordatorios</h2><div class="panel"><button class="secondary" id="enableNotifications">Activar notificaciones</button><p class="hint">Los recordatorios de esta versión funcionan mientras FOCUS está abierta. iOS puede limitar notificaciones programadas desde una web app.</p></div>
+</section>
+</main><nav><button id="navObjectives" class="active"><b>☑</b>Objetivos</button><button id="navOverview"><b>▥</b>Resumen</button></nav>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let selectedDate=today(), filter='Todas', month=new Date().getMonth(), year=new Date().getFullYear();
+const load=(k,fb)=>{try{return JSON.parse(localStorage.getItem('focus_'+k))??fb}catch{return fb}};
+let tasks=load('tasks',[]), categories=load('categories',['Personal','Estudios','Deporte','Trabajo','Salud','Otros']), accent=load('accent','#a78bfa');
+document.documentElement.style.setProperty('--accent',accent);
+function save(){localStorage.setItem('focus_tasks',JSON.stringify(tasks));localStorage.setItem('focus_categories',JSON.stringify(categories));localStorage.setItem('focus_accent',JSON.stringify(accent))}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dayTasks(date){return tasks.filter(t=>t.date===date)}
+function isPerfect(date){let a=dayTasks(date);return a.length>0&&a.every(t=>t.done)}
+function render(){
+$('dateText').textContent=new Date(selectedDate+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('taskDate').value=selectedDate;
+$('taskCategory').innerHTML=categories.map(c=>`<option>${escapeHtml(c)}</option>`).join('');
+$('filters').innerHTML=['Todas',...categories].map(c=>`<button class="chip ${filter===c?'active':''}" data-filter="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+$('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
+let visible=dayTasks(selectedDate).filter(t=>filter==='Todas'||t.category===filter), all=dayTasks(selectedDate), done=all.filter(t=>t.done).length, pct=all.length?Math.round(done/all.length*100):0;
+$('progressText').textContent=`${done} / ${all.length}`;$('progressFill').style.width=pct+'%';$('progressSub').textContent=all.length?(pct===100?'¡Día completado! Racha conseguida.':pct+'% completado'):'Empieza añadiendo tus objetivos.';
+$('taskList').innerHTML=visible.length?visible.map(t=>`<div class="task ${t.done?'done':''} row"><button class="check ${t.done?'on':''}" data-check="${t.id}">${t.done?'✓':''}</button><div class="name">${escapeHtml(t.name)}<br><span class="tag">${escapeHtml(t.category)}</span>${t.reminder?` <span class="muted" style="font-size:11px">◷ ${t.reminder}</span>`:''}</div><button class="iconbtn" data-delete="${t.id}" aria-label="Eliminar">×</button></div>`).join(''):'<div class="empty">No hay objetivos para este día con este filtro.</div>';
+$('taskList').querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{let t=tasks.find(t=>t.id==b.dataset.check);t.done=!t.done;save();render();renderOverview()});
+$('taskList').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{tasks=tasks.filter(t=>t.id!=b.dataset.delete);save();render();renderOverview()});
+}
+function renderOverview(){
+let total=tasks.length, done=tasks.filter(t=>t.done).length, dates=[...new Set(tasks.map(t=>t.date))].sort(), perfect=dates.filter(isPerfect);
+$('statDone').textContent=done;$('statRate').textContent=(total?Math.round(done/total*100):0)+'%';$('statDays').textContent=perfect.length;
+let streak=0,d=new Date();while(isPerfect(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)){streak++;d.setDate(d.getDate()-1)}
+if(!streak){let y=new Date();y.setDate(y.getDate()-1);while(isPerfect(`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`)){streak++;y.setDate(y.getDate()-1)}}
+$('statStreak').textContent=streak+' días';
+let last=[];for(let i=6;i>=0;i--){let x=new Date();x.setDate(x.getDate()-i);let ds=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;let a=dayTasks(ds);last.push({label:x.toLocaleDateString('es-ES',{weekday:'short'}),p:a.length?Math.round(a.filter(t=>t.done).length/a.length*100):0})}
+$('activity').innerHTML=last.map(x=>`<div class="barrow"><span>${x.label}</span><div class="bar"><i style="width:${x.p}%"></i></div><b>${x.p}%</b></div>`).join('');
+$('categoryStats').innerHTML=categories.map(c=>{let a=tasks.filter(t=>t.category===c),d=a.filter(t=>t.done).length,p=a.length?Math.round(d/a.length*100):0;return `<div class="barrow"><span>${escapeHtml(c)}</span><div class="bar"><i style="width:${p}%"></i></div><b>${d}/${a.length}</b></div>`}).join('')||'<p class="hint">Aún no hay categorías.</p>';
+renderCalendar();$('categoryList').innerHTML=categories.map(c=>`<div class="row" style="justify-content:space-between;padding:7px 0"><span>${escapeHtml(c)}</span><button class="iconbtn" data-cat="${escapeHtml(c)}">×</button></div>`).join('');
+$('categoryList').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{if(categories.length<=1)return alert('Mantén al menos una categoría.');let c=b.dataset.cat;if(tasks.some(t=>t.category===c))return alert('Esta categoría tiene objetivos. Reasígnalos antes de eliminarla.');categories=categories.filter(x=>x!==c);save();render();renderOverview()});
+}
+function renderCalendar(){let first=new Date(year,month,1),days=new Date(year,month+1,0).getDate(),offset=(first.getDay()+6)%7;$('monthTitle').textContent=first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});let html=['L','M','X','J','V','S','D'].map(x=>`<div class="muted" style="text-align:center;font-size:11px">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<span></span>';for(let n=1;n<=days;n++){let ds=`${year}-${String(month+1).padStart(2,'0')}-${String(n).padStart(2,'0')}`,has=dayTasks(ds).length>0;html+=`<button class="day ${ds===selectedDate?'selected':''} ${ds===today()?'today':''} ${has?'has':''}" data-day="${ds}">${n}</button>`}$('calendar').innerHTML=html;$('calendar').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDate=b.dataset.day;filter='Todas';show('objectives');render()});$('calendarHint').textContent='Seleccionado: '+new Date(selectedDate+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})+' · '+dayTasks(selectedDate).length+' objetivos.'}
+function show(which){$('objectives').classList.toggle('hidden',which!=='objectives');$('overview').classList.toggle('hidden',which!=='overview');$('navObjectives').classList.toggle('active',which==='objectives');$('navOverview').classList.toggle('active',which==='overview');if(which==='overview')renderOverview()}
+$('navObjectives').onclick=()=>show('objectives');$('navOverview').onclick=()=>show('overview');$('todayBtn').onclick=()=>{selectedDate=today();filter='Todas';render()};
+$('addTask').onclick=()=>{let name=$('taskName').value.trim();if(!name)return alert('Escribe un objetivo.');let reminder=$('reminderTime').value;tasks.push({id:Date.now(),name,category:$('taskCategory').value,date:$('taskDate').value||selectedDate,reminder,done:false});$('taskName').value='';$('reminderTime').value='';selectedDate=$('taskDate').value||selectedDate;save();render();renderOverview()};
+$('addCategory').onclick=()=>{let c=$('newCategory').value.trim();if(!c)return;if(categories.some(x=>x.toLowerCase()===c.toLowerCase()))return alert('Esa categoría ya existe.');categories.push(c);$('newCategory').value='';save();render();renderOverview()};
+$('accent').value=accent;$('accent').onchange=e=>{accent=e.target.value;document.documentElement.style.setProperty('--accent',accent);save()};
+$('enableNotifications').onclick=async()=>{if(!('Notification'in window))return alert('Este navegador no admite notificaciones.');let p=await Notification.requestPermission();alert(p==='granted'?'Notificaciones permitidas. Recuerda que esta versión necesita estar abierta para gestionar recordatorios.':'No se han permitido las notificaciones.')};
+$('prevMonth').onclick=()=>{month--;if(month<0){month=11;year--}renderCalendar()};$('nextMonth').onclick=()=>{month++;if(month>11){month=0;year++}renderCalendar()};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script></body></html>
